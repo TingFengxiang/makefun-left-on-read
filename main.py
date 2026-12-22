@@ -1,24 +1,31 @@
-"""One-sentence excuse entry: left on read.
+"""Write the one-line excuse to /output/entry.txt and echo it to stdout.
 
-Writes the judged sentence to /output/entry.txt.
+Both outputs receive the same UTF-8 bytes, including one final newline.
 """
-import os
 
-PARTS = [
-    "I left you on read because my thumb opened your message, ",
-    "my heart needed a draft, ",
-    "and my courage is still typing.",
-]
-SENTENCE = "".join(PARTS)
+import sys
+from pathlib import Path
+from typing import BinaryIO
+
+ENTRY_PATH = Path("/output/entry.txt")
+
+OPENING = "I left you on read because my thumb opened your message"
+HESITATION = "my heart needed a draft"
+PUNCHLINE = "and my courage is still typing"
 
 
-def emit_entry() -> None:
-    """Write SENTENCE to the judged sink and echo it."""
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8") as sink:
-        sink.write(SENTENCE + "\n")
-    print(SENTENCE)
+def build_payload() -> bytes:
+    """Assemble the excuse as a single line."""
+    line = ", ".join((OPENING, HESITATION, PUNCHLINE))
+    return f"{line}.\n".encode("utf-8")
+
+
+def publish(payload: bytes, destination: Path, stream: BinaryIO) -> None:
+    """Save the entry before echoing it."""
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    destination.write_bytes(payload)
+    stream.write(payload)
 
 
 if __name__ == "__main__":
-    emit_entry()
+    publish(build_payload(), ENTRY_PATH, sys.stdout.buffer)
